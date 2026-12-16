@@ -1243,6 +1243,7 @@ const TEX = {
 
   STICK: 80, COAL_ITEM: 81, IRON_INGOT: 82, GOLD_INGOT: 83, DIAMOND_ITEM: 84, EMERALD_ITEM: 85,
   BRICK_ITEM: 86, CLAY_BALL: 87, PAPER: 88, BOOK: 89, GUNPOWDER: 90, GLOWSTONE_DUST: 91,
+  CRIMSON_NYLIUM: 112, WARPED_NYLIUM: 113,
   WOOD_PICK: 96, STONE_PICK: 97, IRON_PICK: 98, DIAMOND_PICK: 99,
   WOOD_AXE: 100, STONE_AXE: 101, IRON_AXE: 102, DIAMOND_AXE: 103,
   WOOD_SWORD: 104, STONE_SWORD: 105, IRON_SWORD: 106, DIAMOND_SWORD: 107,
@@ -1270,7 +1271,7 @@ const BLOCK = {
   WATER: 49, LAVA: 50,
   NETHERRACK: 51, SOUL_SAND: 52, NETHER_BRICK: 53,
   BASALT: 54, MAGMA_BLOCK: 55, NETHER_QUARTZ_ORE: 56,
-  FENCE: 57
+  FENCE: 57, CRIMSON_NYLIUM: 58, WARPED_NYLIUM: 59
 };
 
 const ITEM = {
@@ -1310,6 +1311,8 @@ const ITEMS_DEF = {
   [BLOCK.BASALT]: { name: 'Basalt', isBlock: true, solid: true, shape: 'cube', hardness: 1.4, toolType: 'pickaxe', drop: BLOCK.BASALT, tex: { top: TEX.BASALT_TOP, bottom: TEX.BASALT_TOP, side: TEX.BASALT_SIDE }, bump: 0.78, roughness: 0.75 },
   [BLOCK.MAGMA_BLOCK]: { name: 'Magma Block', isBlock: true, solid: true, emissive: true, hazard: true, shape: 'cube', hardness: 0.8, toolType: 'pickaxe', drop: BLOCK.MAGMA_BLOCK, tex: { all: TEX.MAGMA_BLOCK }, bump: 0.75, roughness: 0.65 },
   [BLOCK.NETHER_QUARTZ_ORE]: { name: 'Nether Quartz Ore', isBlock: true, solid: true, shape: 'cube', hardness: 1.2, toolType: 'pickaxe', drop: BLOCK.QUARTZ_BLOCK, tex: { all: TEX.NETHER_QUARTZ_ORE }, bump: 0.7, roughness: 0.72 },
+  [BLOCK.CRIMSON_NYLIUM]: { name: 'Crimson Nylium', isBlock: true, solid: true, shape: 'cube', hardness: 0.6, toolType: 'shovel', drop: BLOCK.CRIMSON_NYLIUM, tex: { all: TEX.CRIMSON_NYLIUM }, bump: 0.52, roughness: 0.84 },
+  [BLOCK.WARPED_NYLIUM]: { name: 'Warped Nylium', isBlock: true, solid: true, shape: 'cube', hardness: 0.6, toolType: 'shovel', drop: BLOCK.WARPED_NYLIUM, tex: { all: TEX.WARPED_NYLIUM }, bump: 0.52, roughness: 0.84 },
 
   [BLOCK.STONE_BRICKS]: { name: 'Stone Bricks', isBlock: true, solid: true, shape: 'cube', hardness: 2.0, toolType: 'pickaxe', drop: BLOCK.STONE_BRICKS, tex: { all: TEX.STONE_BRICKS }, bump: 0.68, roughness: 0.76 },
   [BLOCK.MOSSY_STONE_BRICKS]: { name: 'Mossy Stone Bricks', isBlock: true, solid: true, shape: 'cube', hardness: 2.0, toolType: 'pickaxe', drop: BLOCK.MOSSY_STONE_BRICKS, tex: { all: TEX.MOSSY_STONE_BRICKS }, bump: 0.74, roughness: 0.8 },
@@ -1390,9 +1393,22 @@ function getBlockFaceTex(blockId, face) {
   return TEX.STONE;
 }
 
-function getBlockFaceTint(blockId, face, isNether = false) {
+function getBlockFaceTint(blockId, face, isNether = false, biome = 'plains') {
   const def = ITEMS_DEF[blockId];
   if (!def) return [1, 1, 1];
+  if (blockId === BLOCK.GRASS && face === 'top') {
+    const grassTints = {
+      plains: [0.46, 0.76, 0.28], forest: [0.34, 0.68, 0.25],
+      snowy_plains: [0.57, 0.76, 0.39], swamp: [0.34, 0.58, 0.26],
+      savanna: [0.78, 0.70, 0.24], mountains: [0.48, 0.72, 0.34]
+    };
+    return grassTints[biome] || def.tintTop || [1, 1, 1];
+  }
+  if (blockId === BLOCK.TALL_GRASS) {
+    if (biome === 'savanna') return [0.78, 0.72, 0.32];
+    if (biome === 'swamp') return [0.40, 0.67, 0.30];
+  }
+  if (blockId === BLOCK.OAK_LEAVES && biome === 'swamp') return [0.40, 0.70, 0.29];
   if (def.tintAll) return def.tintAll;
   if (face === 'top' && def.tintTop) return def.tintTop;
   if (isNether && def.emissive) return [1.18, 0.92, 0.72];
@@ -1630,6 +1646,12 @@ class TextureAtlas {
       this.rect(TEX.BASALT_SIDE, x, 0, 1, 16, x % 4 === 0 ? '#232329' : '#4a4a54');
     }
     this.noiseFill(TEX.BASALT_TOP, ['#484852', '#383840', '#585863'], 69);
+    this.noiseFill(TEX.CRIMSON_NYLIUM, ['#7f1d3a', '#9f244c', '#64152e', '#b53355'], 112);
+    this.rect(TEX.CRIMSON_NYLIUM, 2, 3, 5, 2, '#d34c68');
+    this.rect(TEX.CRIMSON_NYLIUM, 9, 10, 4, 3, '#511225');
+    this.noiseFill(TEX.WARPED_NYLIUM, ['#126b68', '#16837e', '#0c4d57', '#1c8c85'], 113);
+    this.rect(TEX.WARPED_NYLIUM, 3, 4, 4, 2, '#54b8a5');
+    this.rect(TEX.WARPED_NYLIUM, 10, 9, 3, 3, '#073d4c');
 
     this.noiseFill(TEX.MAGMA_BLOCK, ['#3b2522', '#522a22', '#ea580c', '#facc15'], 70);
     this.rect(TEX.MAGMA_BLOCK, 3, 6, 10, 2, '#f97316');
@@ -2101,6 +2123,39 @@ class World {
   chunkKey(cx, cz) { return `${cx},${cz}`; }
   getChunk(cx, cz) { return this.chunks.get(this.chunkKey(cx, cz)); }
 
+  getBiomeAt(wx, wz) {
+    if (this.dimension === 'nether') {
+      const region = this.noise.fbm2D(wx * 0.0028 + 613, wz * 0.0028 - 347, 2);
+      if (region < 0.24) return 'soul_sand_valley';
+      if (region < 0.43) return 'basalt_deltas';
+      if (region < 0.63) return 'crimson_forest';
+      if (region < 0.81) return 'warped_forest';
+      return 'nether_wastes';
+    }
+    if (this.mode === 'flat') return 'plains';
+
+    const temperature = this.noise.fbm2D(wx * 0.0031 + 173, wz * 0.0031 + 419, 2);
+    const moisture = this.noise.fbm2D(wx * 0.0031 - 293, wz * 0.0031 + 127, 2);
+    const relief = this.noise.fbm2D(wx * 0.0042 + 857, wz * 0.0042 - 521, 2);
+    if (relief > 0.76) return 'mountains';
+    if (temperature < 0.34) return 'snowy_plains';
+    if (temperature > 0.68 && moisture < 0.43) return 'desert';
+    if (temperature > 0.59 && moisture < 0.59) return 'savanna';
+    if (moisture > 0.70 && temperature > 0.40) return 'swamp';
+    if (moisture > 0.56) return 'forest';
+    return 'plains';
+  }
+
+  getBiomeNameAt(wx, wz) {
+    const names = {
+      plains: 'Plains', forest: 'Forest', desert: 'Desert', snowy_plains: 'Snowy Plains',
+      swamp: 'Swamp', savanna: 'Savanna', mountains: 'Mountains',
+      nether_wastes: 'Nether Wastes', soul_sand_valley: 'Soul Sand Valley',
+      basalt_deltas: 'Basalt Deltas', crimson_forest: 'Crimson Forest', warped_forest: 'Warped Forest'
+    };
+    return names[this.getBiomeAt(wx, wz)] || 'Plains';
+  }
+
   getBlock(wx, wy, wz) {
     const y = Math.floor(wy);
     if (y < 0) return BLOCK.BEDROCK;
@@ -2178,9 +2233,15 @@ class World {
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
         for (let lx = 0; lx < CHUNK_SIZE; lx++) {
           const wx = baseX + lx, wz = baseZ + lz;
+          const biome = this.getBiomeAt(wx, wz);
           const h1 = this.noise.fbm2D(wx * 0.024, wz * 0.024, 3);
           const h2 = this.noise.fbm2D(wx * 0.075 + 41, wz * 0.075 + 89, 2);
-          const floorY = Math.floor(10 + h1 * 15 + h2 * 3);
+          let floorY = Math.floor(10 + h1 * 15 + h2 * 3);
+          if (biome === 'soul_sand_valley') floorY = Math.floor(14 + h1 * 9 + h2 * 3);
+          else if (biome === 'basalt_deltas') floorY = Math.floor(18 + h1 * 16 + h2 * 5);
+          else if (biome === 'crimson_forest') floorY = Math.floor(13 + h1 * 17 + h2 * 4);
+          else if (biome === 'warped_forest') floorY = Math.floor(14 + h1 * 15 + h2 * 4);
+          floorY = Math.max(lavaSeaY + 2, floorY);
           const ceilY = Math.floor(47 + h2 * 10);
 
           for (let y = 0; y < CHUNK_HEIGHT; y++) {
@@ -2192,7 +2253,8 @@ class World {
               const nHash = this.noise.hash2D(wx * 11 + y * 7, wz * 17 - y * 5);
               if (nHash > 0.972) chunk.set(lx, y, lz, BLOCK.NETHER_QUARTZ_ORE);
               else if (nHash > 0.955) chunk.set(lx, y, lz, BLOCK.GLOWSTONE);
-              else if (floorY <= lavaSeaY + 2 && y >= floorY - 2) chunk.set(lx, y, lz, BLOCK.SOUL_SAND);
+              else if (biome === 'soul_sand_valley' && y >= floorY - 4 && nHash > 0.30) chunk.set(lx, y, lz, BLOCK.SOUL_SAND);
+              else if (biome === 'basalt_deltas' && y >= floorY - 3 && nHash > 0.42) chunk.set(lx, y, lz, BLOCK.BASALT);
               else if (y < 9 && nHash > 0.88) chunk.set(lx, y, lz, BLOCK.MAGMA_BLOCK);
               else chunk.set(lx, y, lz, BLOCK.NETHERRACK);
             } else if (y <= lavaSeaY) {
@@ -2200,14 +2262,42 @@ class World {
             }
           }
 
-          if (floorY > lavaSeaY + 1 && floorY < 32) {
+          if (floorY > lavaSeaY + 1 && floorY < ceilY - 2) {
             const patchHash = this.noise.hash2D(wx * 5 + 19, wz * 9 + 31);
-            if (patchHash > 0.84) chunk.set(lx, floorY, lz, BLOCK.SOUL_SAND);
-            else if (patchHash > 0.76) chunk.set(lx, floorY, lz, BLOCK.MAGMA_BLOCK);
+            let surfaceBlock = BLOCK.NETHERRACK;
+            if (biome === 'soul_sand_valley') surfaceBlock = patchHash > 0.22 ? BLOCK.SOUL_SAND : BLOCK.GRAVEL;
+            else if (biome === 'basalt_deltas') surfaceBlock = patchHash > 0.76 ? BLOCK.MAGMA_BLOCK : BLOCK.BASALT;
+            else if (biome === 'crimson_forest') surfaceBlock = patchHash > 0.26 ? BLOCK.CRIMSON_NYLIUM : BLOCK.NETHERRACK;
+            else if (biome === 'warped_forest') surfaceBlock = patchHash > 0.24 ? BLOCK.WARPED_NYLIUM : BLOCK.BASALT;
+            else if (patchHash > 0.90) surfaceBlock = BLOCK.SOUL_SAND;
+            else if (patchHash > 0.84) surfaceBlock = BLOCK.MAGMA_BLOCK;
+            chunk.set(lx, floorY, lz, surfaceBlock);
+
+            const featureHash = this.noise.hash2D(wx * 7 + 53, wz * 11 - 29);
+            if (biome === 'basalt_deltas' && featureHash > 0.992) {
+              const columnHeight = 5 + Math.floor(this.noise.hash2D(wx + 29, wz - 17) * 9);
+              for (let ty = 1; ty <= columnHeight && floorY + ty < ceilY - 1; ty++) chunk.set(lx, floorY + ty, lz, BLOCK.BASALT);
+            } else if ((biome === 'crimson_forest' || biome === 'warped_forest') && featureHash > 0.995 && lx >= 2 && lx <= 13 && lz >= 2 && lz <= 13) {
+              const nylium = biome === 'crimson_forest' ? BLOCK.CRIMSON_NYLIUM : BLOCK.WARPED_NYLIUM;
+              const stem = biome === 'crimson_forest' ? BLOCK.NETHERRACK : BLOCK.BASALT;
+              const stemHeight = 3 + Math.floor(this.noise.hash2D(wx - 31, wz + 47) * 3);
+              for (let ty = 1; ty <= stemHeight && floorY + ty < ceilY - 2; ty++) chunk.set(lx, floorY + ty, lz, stem);
+              const capY = floorY + stemHeight + 1;
+              if (capY < ceilY - 1) for (let dz = -1; dz <= 1; dz++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  chunk.set(lx + dx, capY, lz + dz, nylium);
+                }
+              }
+            } else if (biome === 'soul_sand_valley' && featureHash > 0.995) {
+              const columnHeight = 4 + Math.floor(this.noise.hash2D(wx + 7, wz - 23) * 7);
+              for (let ty = 1; ty <= columnHeight && floorY + ty < ceilY - 1; ty++) chunk.set(lx, floorY + ty, lz, BLOCK.BASALT);
+            }
           }
+
           if (ceilY > 45 && this.noise.hash2D(wx * 3, wz * 13) > 0.93) {
-            chunk.set(lx, ceilY, lz, BLOCK.GLOWSTONE);
-            chunk.set(lx, ceilY - 1, lz, BLOCK.GLOWSTONE);
+            const ceilingBlock = biome === 'basalt_deltas' ? BLOCK.BASALT : BLOCK.GLOWSTONE;
+            chunk.set(lx, ceilY, lz, ceilingBlock);
+            chunk.set(lx, ceilY - 1, lz, ceilingBlock);
           }
         }
       }
@@ -2215,6 +2305,7 @@ class World {
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
         for (let lx = 0; lx < CHUNK_SIZE; lx++) {
           const wx = baseX + lx, wz = baseZ + lz;
+          const biome = this.getBiomeAt(wx, wz);
           let surfaceY = 24, isBeach = false;
 
           if (this.mode === 'flat') {
@@ -2222,8 +2313,14 @@ class World {
           } else {
             const h1 = this.noise.fbm2D(wx * 0.018, wz * 0.018, 4);
             const h2 = this.noise.fbm2D(wx * 0.06 + 100, wz * 0.06 + 100, 2);
-            surfaceY = Math.floor(15 + h1 * 22 + h2 * 4);
-            if (surfaceY <= WATER_LEVEL + 1) isBeach = true;
+            let terrain = 15 + h1 * 22 + h2 * 4;
+            if (biome === 'mountains') terrain = 18 + h1 * 32 + h2 * 7;
+            else if (biome === 'desert') terrain = 17 + h1 * 12 + h2 * 7;
+            else if (biome === 'snowy_plains') terrain = 18 + h1 * 23 + h2 * 5;
+            else if (biome === 'swamp') terrain = 10 + h1 * 9 + h2 * 3;
+            else if (biome === 'savanna') terrain = 17 + h1 * 18 + h2 * 5;
+            surfaceY = Math.floor(terrain);
+            if (surfaceY <= WATER_LEVEL + 1 && biome !== 'snowy_plains' && biome !== 'swamp') isBeach = true;
           }
 
           for (let y = 0; y < CHUNK_HEIGHT; y++) {
@@ -2239,9 +2336,16 @@ class World {
               else if (oreHash > 0.954) chunk.set(lx, y, lz, BLOCK.COAL_ORE);
               else chunk.set(lx, y, lz, BLOCK.STONE);
             } else if (y < surfaceY) {
-              chunk.set(lx, y, lz, isBeach ? BLOCK.SAND : BLOCK.DIRT);
+              const depth = surfaceY - y;
+              if (biome === 'desert') chunk.set(lx, y, lz, depth <= 2 ? BLOCK.SAND : BLOCK.SANDSTONE);
+              else if (biome === 'swamp' && surfaceY <= WATER_LEVEL + 3 && depth <= 2) chunk.set(lx, y, lz, BLOCK.CLAY);
+              else chunk.set(lx, y, lz, isBeach ? BLOCK.SAND : BLOCK.DIRT);
             } else if (y === surfaceY) {
               if (this.mode === 'flat') chunk.set(lx, y, lz, BLOCK.GRASS);
+              else if (biome === 'desert') chunk.set(lx, y, lz, BLOCK.SAND);
+              else if (biome === 'snowy_plains' || (biome === 'mountains' && surfaceY >= 36)) chunk.set(lx, y, lz, BLOCK.SNOW);
+              else if (biome === 'mountains' && surfaceY >= 28) chunk.set(lx, y, lz, BLOCK.STONE);
+              else if (biome === 'swamp' && surfaceY <= WATER_LEVEL + 3) chunk.set(lx, y, lz, BLOCK.CLAY);
               else if (y < WATER_LEVEL || isBeach) chunk.set(lx, y, lz, BLOCK.SAND);
               else chunk.set(lx, y, lz, BLOCK.GRASS);
             } else if (this.mode !== 'flat' && y <= WATER_LEVEL) {
@@ -2249,11 +2353,12 @@ class World {
             }
           }
 
-          if (this.mode !== 'flat' && surfaceY > WATER_LEVEL + 1 && !isBeach && surfaceY + 1 < CHUNK_HEIGHT) {
+          if (this.mode !== 'flat' && !isBeach && surfaceY > WATER_LEVEL + 1 && surfaceY + 1 < CHUNK_HEIGHT && biome !== 'desert' && biome !== 'mountains') {
             const vegHash = this.noise.hash2D(wx * 7 + 55, wz * 11 + 88);
-            if (vegHash > 0.86 && vegHash <= 0.95) chunk.set(lx, surfaceY + 1, lz, BLOCK.TALL_GRASS);
-            else if (vegHash > 0.95 && vegHash <= 0.972) chunk.set(lx, surfaceY + 1, lz, BLOCK.POPPY);
-            else if (vegHash > 0.972 && vegHash <= 0.992) chunk.set(lx, surfaceY + 1, lz, BLOCK.DANDELION);
+            const grassThreshold = biome === 'forest' ? 0.76 : (biome === 'savanna' ? 0.91 : (biome === 'snowy_plains' ? 0.97 : 0.86));
+            if (vegHash > grassThreshold && vegHash <= 0.95) chunk.set(lx, surfaceY + 1, lz, BLOCK.TALL_GRASS);
+            else if (biome !== 'snowy_plains' && vegHash > 0.95 && vegHash <= 0.972) chunk.set(lx, surfaceY + 1, lz, BLOCK.POPPY);
+            else if (biome !== 'snowy_plains' && vegHash > 0.972 && vegHash <= 0.992) chunk.set(lx, surfaceY + 1, lz, BLOCK.DANDELION);
           }
         }
       }
@@ -2262,12 +2367,15 @@ class World {
         for (let lz = 2; lz <= 13; lz += 3) {
           for (let lx = 2; lx <= 13; lx += 3) {
             const wx = baseX + lx, wz = baseZ + lz;
+            const biome = this.getBiomeAt(wx, wz);
             const treeChance = this.noise.hash2D(wx * 13 + 9, wz * 19 + 4);
-            if (treeChance > 0.72) {
+            const treeThreshold = biome === 'forest' ? 0.58 : (biome === 'swamp' ? 0.78 : (biome === 'snowy_plains' ? 0.84 : (biome === 'savanna' ? 0.90 : 0.72)));
+            if (biome !== 'desert' && biome !== 'mountains' && treeChance > treeThreshold) {
               let gy = CHUNK_HEIGHT - 1;
-              while (gy > 1 && chunk.get(lx, gy, lz) !== BLOCK.GRASS) gy--;
-              if (chunk.get(lx, gy, lz) === BLOCK.GRASS && gy < CHUNK_HEIGHT - 9) {
-                const isBirch = treeChance > 0.88;
+              const isSuitableGround = (id) => id === BLOCK.GRASS || (biome === 'snowy_plains' && id === BLOCK.SNOW);
+              while (gy > 1 && !isSuitableGround(chunk.get(lx, gy, lz))) gy--;
+              if (isSuitableGround(chunk.get(lx, gy, lz)) && gy < CHUNK_HEIGHT - 9) {
+                const isBirch = biome === 'snowy_plains' || (biome === 'forest' && treeChance > 0.82) || (biome === 'plains' && treeChance > 0.88);
                 const logBlock = isBirch ? BLOCK.BIRCH_LOG : BLOCK.OAK_LOG;
                 const leafBlock = isBirch ? BLOCK.BIRCH_LEAVES : BLOCK.OAK_LEAVES;
                 const trunkH = 4 + Math.floor(this.noise.hash2D(wx, wz) * 2);
@@ -2331,6 +2439,12 @@ class World {
     };
 
     const idxOrder = [0, 1, 2, 0, 2, 3];
+    const biomeGrid = new Array(CHUNK_SIZE * CHUNK_SIZE);
+    for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+      for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+        biomeGrid[lz * CHUNK_SIZE + lx] = this.getBiomeAt(baseX + lx, baseZ + lz);
+      }
+    }
 
     for (let y = 0; y < CHUNK_HEIGHT; y++) {
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
@@ -2341,13 +2455,14 @@ class World {
           if (!def) continue;
 
           const wx = baseX + lx, wz = baseZ + lz;
+          const biome = biomeGrid[lz * CHUNK_SIZE + lx];
           const targetArr = def.transparent ? transVerts : opaqueVerts;
 
           if (def.shape === 'torch') { ModelBuilder.addTorchWorld(targetArr, wx, y, wz, atlas); continue; }
           if (def.shape === 'ladder') { ModelBuilder.addLadderWorld(targetArr, wx, y, wz, atlas); continue; }
           if (def.shape === 'fence') { ModelBuilder.addFenceWorld(targetArr, wx, y, wz, atlas); continue; }
           if (def.shape === 'cross') {
-            ModelBuilder.addCrossFoliage(targetArr, wx, y, wz, getBlockFaceTex(blockId, 'side'), atlas, getBlockFaceTint(blockId, 'side', isNether));
+            ModelBuilder.addCrossFoliage(targetArr, wx, y, wz, getBlockFaceTex(blockId, 'side'), atlas, getBlockFaceTint(blockId, 'side', isNether, biome));
             continue;
           }
 
@@ -2367,7 +2482,7 @@ class World {
             if (!shouldRenderFace(blockId, def, nId)) continue;
             const tile = getBlockFaceTex(blockId, f.dir);
             const uv = atlas.getTileUV(tile);
-            const tint = getBlockFaceTint(blockId, f.dir, isNether);
+            const tint = getBlockFaceTint(blockId, f.dir, isNether, biome);
 
             let ao = 1.0;
             if (isRealistic && !def.liquid && !def.emissive && f.ny > 0.5) {
@@ -4086,8 +4201,17 @@ class VoxelCraftGame {
     if (dimBtn) dimBtn.textContent = `Dimension: ${dim === 'nether' ? 'The Nether' : 'Overworld'} (Toggle)`;
     const pauseNether = document.getElementById('btn-pause-nether');
     if (pauseNether) pauseNether.textContent = dim === 'nether' ? 'Return to Overworld' : 'Travel to The Nether';
+    this.updateBiomeUI();
+  }
+
+  updateBiomeUI() {
+    if (!this.world || !this.player) return;
     const hudDim = document.getElementById('hud-dim-text');
-    if (hudDim) hudDim.textContent = dim === 'nether' ? 'THE NETHER' : 'OVERWORLD';
+    if (!hudDim) return;
+    const dimensionName = this.world.dimension === 'nether' ? 'THE NETHER' : 'OVERWORLD';
+    const biomeName = this.world.getBiomeNameAt(this.player.x, this.player.z).toUpperCase();
+    const label = `${dimensionName} • ${biomeName}`;
+    if (hudDim.textContent !== label) hudDim.textContent = label;
   }
 
   showScreen(screenName) {
@@ -4919,8 +5043,19 @@ class VoxelCraftGame {
 
     const isNether = this.world.dimension === 'nether';
     const isReal = this.settings.graphicsQuality === 'realistic';
-    const skyColor = isNether ? [0.18, 0.04, 0.04] : [0.34, 0.56, 0.84];
-    const sunColor = isNether ? [0.85, 0.36, 0.2] : [0.92, 0.86, 0.74];
+    const visualBiome = this.world.getBiomeAt(this.player?.x ?? 8, this.player?.z ?? 8);
+    const netherSkyColors = {
+      nether_wastes: [0.18, 0.04, 0.04], soul_sand_valley: [0.20, 0.12, 0.11],
+      basalt_deltas: [0.09, 0.10, 0.13], crimson_forest: [0.22, 0.035, 0.06],
+      warped_forest: [0.035, 0.13, 0.16]
+    };
+    const netherSunColors = {
+      nether_wastes: [0.85, 0.36, 0.2], soul_sand_valley: [0.82, 0.56, 0.38],
+      basalt_deltas: [0.55, 0.55, 0.62], crimson_forest: [0.9, 0.28, 0.33],
+      warped_forest: [0.28, 0.78, 0.78]
+    };
+    const skyColor = isNether ? (netherSkyColors[visualBiome] || [0.18, 0.04, 0.04]) : [0.34, 0.56, 0.84];
+    const sunColor = isNether ? (netherSunColors[visualBiome] || [0.85, 0.36, 0.2]) : [0.92, 0.86, 0.74];
 
     const sunAngle = this.simTime * 0.06 + 0.65;
     const sunDir = isNether
@@ -5012,7 +5147,7 @@ class VoxelCraftGame {
     const held = this.inventory ? this.inventory.getHeldItem() : null;
     const holdingGlow = Boolean(held && ITEMS_DEF[held.id]?.emissive);
     const pointPos = isNether ? [camX, 14.0, camZ] : [camX, camY + 0.2, camZ];
-    const pointColor = isNether ? [0.95, 0.36, 0.1] : [0.95, 0.72, 0.36];
+    const pointColor = isNether ? (netherSunColors[visualBiome] || [0.95, 0.36, 0.1]) : [0.95, 0.72, 0.36];
     const pointIntensity = isNether ? 1.05 : (holdingGlow ? 1.45 : 0.0);
 
     const renderOpts = {
@@ -5085,6 +5220,7 @@ class VoxelCraftGame {
         this.updateChunksAroundCamera(this.player.x, this.player.z);
         this.player.update(dt, this.world, this.keys, this.settings.gameMode);
         this.player.updateAntiUnstuck(dt, this.world);
+        this.updateBiomeUI();
         this.updateMining(dt);
         for (const mob of this.mobs) mob.update(dt, this.world);
 
